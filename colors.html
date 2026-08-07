@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#d4a843">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>ColorMix AI Pro</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@jaames/iro@5"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root{--bg:#0a0a0a;--card:#141414;--card2:#1e1e1e;--gold:#d4a843;--gold-light:#e8d07a;--gold-glow:rgba(212,168,67,0.15);--text:#f5f5f5;--muted:#888;--border:#2a2a2a;--radius:16px;--shadow:0 8px 40px rgba(0,0,0,0.6);--transition:0.3s cubic-bezier(.4,0,.2,1);--font:'Cairo',sans-serif;--ai-bg:rgba(212,168,67,0.06)}
+    body.light{--bg:#f0ede8;--card:#ffffff;--card2:#f5f3ee;--text:#1a1a1a;--muted:#777;--border:#e0ddd8;--shadow:0 8px 40px rgba(0,0,0,0.08)}
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    body{background:var(--bg);color:var(--text);font-family:var(--font);padding:12px;padding-bottom:85px;transition:background var(--transition),color var(--transition);min-height:100vh;overflow-x:hidden}
+    ::-webkit-scrollbar{width:4px}
+    ::-webkit-scrollbar-thumb{background:var(--gold);border-radius:4px}
+    #splash{position:fixed;inset:0;background:#0a0a0a;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity 0.7s ease,transform 0.7s ease}
+    #splash.hide{opacity:0;transform:scale(1.05);pointer-events:none}
+    #splash .logo{font-size:70px;margin-bottom:10px;animation:pulse 1.4s ease-in-out infinite;filter:drop-shadow(0 0 20px rgba(212,168,67,0.4))}
+    #splash .brand{color:var(--gold);font-weight:900;font-size:28px;letter-spacing:3px}
+    #splash .brand span{color:#fff;font-weight:300}
+    #splash .status{color:var(--muted);font-size:12px;margin-top:14px}
+    #splash .loader-bar{width:180px;height:3px;background:#2a2a2a;border-radius:3px;margin-top:20px;overflow:hidden}
+    #splash .loader-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--gold-light));border-radius:3px;animation:load 1.6s ease forwards}
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+    @keyframes load{from{width:0%}to{width:100%}}
+    .top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+    .top-bar .left-group{display:flex;gap:6px}
+    .icon-btn{background:var(--card);border:1px solid var(--border);width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;color:var(--text);transition:all 0.2s ease;position:relative}
+    .icon-btn:active{transform:scale(0.88)}
+    .icon-btn.active-btn{border-color:var(--gold);background:var(--gold-glow)}
+    h1{text-align:center;color:var(--gold);font-size:20px;font-weight:900;letter-spacing:-0.5px;text-shadow:0 0 20px var(--gold-glow)}
+    h1 i{margin-left:6px}
+    .subtitle{text-align:center;color:var(--muted);font-size:12px;margin:2px 0 14px}
+    .card{background:linear-gradient(145deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:var(--shadow);animation:fadeUp 0.5s ease;backdrop-filter:blur(10px)}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .card-title{font-size:14px;font-weight:700;color:var(--gold-light);margin-bottom:12px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+    .upload-box{border:2px dashed var(--border);border-radius:14px;padding:24px 16px;text-align:center;color:var(--muted);cursor:pointer;font-size:13px;transition:all 0.3s ease}
+    .upload-box:active{transform:scale(0.97)}
+    .upload-box .big-icon{font-size:36px;display:block;margin-bottom:6px;opacity:0.5}
+    #imgWrap{position:relative;margin-top:12px;display:none;border-radius:12px;overflow:hidden;touch-action:none;max-height:280px;text-align:center;background:var(--bg)}
+    .skeleton{width:100%;height:200px;background:linear-gradient(90deg,var(--border)25%,#3a3a3a 37%,var(--border)63%);background-size:400%100%;animation:shimmer 1.4s ease infinite;border-radius:12px}
+    @keyframes shimmer{0%{background-position:100%0}100%{background-position:-100%0}}
+    #uploadedImg{max-width:100%;max-height:280px;width:auto;height:auto;display:inline-block;opacity:0;transition:opacity 0.5s ease;border-radius:12px;touch-action:none;user-select:none;-webkit-user-drag:none}
+    #uploadedImg.loaded{opacity:1}
+    .capture-toolbar{display:flex;gap:6px;margin-bottom:10px}
+    .capture-toolbar button{flex:1;background:var(--bg);border:1px solid var(--border);color:var(--muted);padding:8px 4px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--font);display:flex;flex-direction:column;align-items:center;gap:2px;transition:all 0.2s}
+    .capture-toolbar button.active{border-color:var(--gold);color:var(--gold);background:var(--gold-glow)}
+    .capture-toolbar button i{font-size:15px}
+    #magnifier{position:fixed;border:3px solid var(--gold);border-radius:50%;width:110px;height:110px;overflow:hidden;pointer-events:none;z-index:500;display:none;box-shadow:0 0 0 2px rgba(0,0,0,0.4),0 8px 40px rgba(0,0,0,0.6);transform:translate(-50%,-50%);background:var(--card)}
+    #magnifier canvas{width:100%;height:100%;image-rendering:pixelated}
+    #magnifier .crosshair{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:22px;height:22px;border:2px solid rgba(255,255,255,0.9);border-radius:50%}
+    #magnifier .zoom-label{position:absolute;bottom:2px;right:2px;background:rgba(0,0,0,0.7);color:var(--gold);font-size:9px;padding:1px 6px;border-radius:8px;font-weight:700}
+    #picker{position:absolute;width:28px;height:28px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,0.5),0 4px 20px rgba(0,0,0,0.4);transform:translate(-50%,-50%) scale(0);pointer-events:none;transition:transform 0.35s cubic-bezier(.34,1.56,.64,1);z-index:10}
+    #picker.show{transform:translate(-50%,-50%) scale(1)}
+    .hint{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+    .multi-marker{position:absolute;width:22px;height:22px;border:3px solid var(--gold);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 2px rgba(0,0,0,0.5);z-index:8;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:900;background:rgba(0,0,0,0.4)}
+    .multi-hint-bar{display:none;justify-content:center;gap:6px;margin-top:8px}
+    .multi-hint-bar button{background:var(--gold);color:#000;border:none;padding:6px 16px;border-radius:16px;font-weight:700;font-size:12px;font-family:var(--font)}
+    .multi-hint-bar button.reset{background:var(--card);color:var(--text);border:1px solid var(--border)}
+    #cropOverlay{position:absolute;inset:0;display:none;z-index:20}
+    #cropBox{position:absolute;border:2px solid var(--gold);box-shadow:0 0 0 2000px rgba(0,0,0,0.55);touch-action:none}
+    .crop-handle{position:absolute;width:26px;height:26px;background:var(--gold);border-radius:50%;bottom:-13px;right:-13px;touch-action:none;box-shadow:0 2px 10px rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;color:#000;font-size:12px}
+    .crop-actions{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:21}
+    .crop-actions button{background:var(--gold);color:#000;border:none;padding:8px 18px;border-radius:20px;font-weight:700;font-size:12px;font-family:var(--font)}
+    .crop-actions button.cancel{background:var(--card);color:var(--text);border:1px solid var(--border)}
+    #resultSection{display:none;animation:fadeUp 0.5s ease}
+    .result-row{display:flex;gap:12px;align-items:center;margin-top:10px}
+    .big-swatch{flex:1;height:72px;border-radius:14px;border:2px solid var(--border);position:relative}
+    .big-swatch .hex-label{position:absolute;bottom:5px;right:50%;transform:translateX(50%);background:rgba(0,0,0,0.75);color:#fff;font-size:10px;padding:2px 10px;border-radius:20px;font-weight:700;white-space:nowrap}
+    .vs{color:var(--muted);font-size:16px;font-weight:900}
+    .swatch-label{text-align:center;font-size:10px;color:var(--muted);margin-top:4px;font-weight:600}
+    .accuracy{text-align:center;font-size:12.5px;color:var(--muted);margin-top:10px;font-weight:600;padding:8px;background:var(--bg);border-radius:10px;border:1px solid var(--border)}
+    .color-codes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+    .code-item{background:var(--bg);padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+    .code-item:active{transform:scale(0.96)}
+    .code-item .code-label{color:var(--muted);font-size:9px}
+    .code-item .code-value{font-family:monospace;font-size:10px}
+    .mix-list{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+    .mix-item{display:flex;align-items:center;gap:10px;background:var(--bg);padding:8px 12px;border-radius:10px;border:1px solid var(--border);animation:fadeUp 0.4s ease}
+    .mix-color{width:34px;height:34px;border-radius:8px;flex-shrink:0;border:2px solid var(--border)}
+    .mix-info{flex:1}
+    .mix-name{font-size:13px;font-weight:700;color:var(--gold-light)}
+    .mix-bar-bg{background:var(--border);border-radius:4px;height:6px;margin-top:4px;overflow:hidden}
+    .mix-bar{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-light));border-radius:4px;width:0%;transition:width 0.8s cubic-bezier(.34,1.56,.64,1)}
+    .mix-percent{font-size:13px;font-weight:700;min-width:38px;text-align:left}
+    .ratio-note{text-align:center;font-size:13px;color:var(--gold-light);margin-top:12px;padding:10px;background:var(--bg);border-radius:10px;font-weight:700;border:1px solid var(--border)}
+    .brand-match{margin-top:10px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;display:flex;align-items:center;gap:10px}
+    .brand-match .brand-swatch{width:36px;height:36px;border-radius:8px;border:2px solid var(--border);flex-shrink:0}
+    .brand-match .brand-info{flex:1;font-size:11px}
+    .brand-match .brand-name{font-weight:700;color:var(--gold-light);font-size:12.5px}
+    .brand-match .brand-code{color:var(--muted);font-family:monospace}
+    .result-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .result-actions button{flex:1;min-width:80px;background:var(--card);border:1px solid var(--border);color:var(--text);padding:10px 6px;border-radius:12px;font-weight:700;font-size:11px;cursor:pointer;font-family:var(--font);display:flex;flex-direction:column;align-items:center;gap:3px}
+    .result-actions button:active{transform:scale(0.94)}
+    .result-actions button.primary{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:#000;border-color:var(--gold)}
+    .name-search-row{display:flex;gap:8px;margin-top:10px}
+    .name-search-row input{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:var(--font);font-size:13px;outline:none}
+    .name-search-row input:focus{border-color:var(--gold)}
+    .name-search-row button{background:var(--gold);color:#000;border:none;border-radius:10px;padding:0 16px;font-weight:700;cursor:pointer;font-family:var(--font)}
+    .name-search-result{display:none;margin-top:10px;align-items:center;gap:10px;background:var(--bg);padding:10px;border-radius:10px;border:1px solid var(--border)}
+    .name-search-result .swatch{width:40px;height:40px;border-radius:8px;border:2px solid var(--border);flex-shrink:0}
+    #paletteSection{display:none;animation:fadeUp 0.5s ease}
+    .palette-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-top:10px}
+    .palette-item{background:var(--bg);border:2px solid var(--border);border-radius:12px;padding:8px 4px;text-align:center;cursor:pointer;transition:all 0.2s ease}
+    .palette-item:active{transform:scale(0.94)}
+    .palette-item .color-swatch{width:100%;height:40px;border-radius:8px;margin-bottom:4px;border:1px solid var(--border)}
+    .palette-item .color-name{font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .palette-item .color-hex{font-size:8px;color:var(--muted);font-family:monospace}
+    .palette-item.active-palette{border-color:var(--gold);background:var(--gold-glow);box-shadow:0 0 20px rgba(212,168,67,0.15)}
+    .palette-item .delete-color{background:none;border:none;color:#e74c3c;font-size:11px;cursor:pointer;opacity:0.4;padding:0 4px}
+    .add-color-area{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+    .add-color-area .color-wheel-wrapper{display:flex;justify-content:center;align-items:center;background:var(--bg);border-radius:12px;padding:12px;border:1px solid var(--border)}
+    .add-color-area .color-wheel-wrapper #colorWheel{display:block;width:100%;max-width:240px;aspect-ratio:1/1;margin:0 auto}
+    .add-color-area .color-preview-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+    .add-color-area .color-preview-bar .selected-color{width:48px;height:48px;border-radius:12px;border:2px solid var(--border);flex-shrink:0}
+    .add-color-area .color-preview-bar .hex-display{font-family:monospace;font-size:14px;font-weight:700;color:var(--text);background:var(--card);padding:4px 12px;border-radius:8px;border:1px solid var(--border)}
+    .add-color-area .color-preview-bar .name-input{flex:1;min-width:120px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 12px;color:var(--text);font-family:var(--font);font-size:13px;outline:none}
+    .add-color-area .color-preview-bar .name-input:focus{border-color:var(--gold)}
+    .add-color-area .color-preview-bar .add-btn{background:var(--gold);color:#000;border:none;border-radius:10px;padding:8px 20px;font-weight:700;cursor:pointer;font-family:var(--font);font-size:13px;white-space:nowrap}
+    .add-color-area .color-preview-bar .add-btn:active{transform:scale(0.94)}
+    .palette-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+    .palette-actions button{background:var(--card);border:1px solid var(--border);color:var(--text);padding:6px 14px;border-radius:10px;font-weight:600;cursor:pointer;font-family:var(--font);font-size:12px}
+    .palette-actions button:active{transform:scale(0.94)}
+    .palette-actions button.danger{color:#e74c3c;border-color:#e74c3c}
+    .palette-info{font-size:11px;color:var(--muted);margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px}
+    .palette-info .count{font-weight:700;color:var(--gold-light)}
+    #aiSection{display:none;animation:fadeUp 0.5s ease}
+    .ai-container{background:var(--ai-bg);border:1px solid rgba(212,168,67,0.2);border-radius:12px;padding:14px}
+    .ai-status{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin-bottom:10px;flex-wrap:wrap}
+    .ai-status .dot-live{width:7px;height:7px;border-radius:50%;background:#2ecc71;box-shadow:0 0 8px #2ecc71;animation:livePulse 1.5s infinite}
+    @keyframes livePulse{0%,100%{opacity:1}50%{opacity:0.4}}
+    .ai-status .mode-select{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:2px 8px;font-size:10px;color:var(--text);font-family:var(--font);cursor:pointer}
+    .ai-status .voice-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0 4px}
+    .ai-status .voice-btn.active{color:var(--gold)}
+    .ai-messages{max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:12px;scroll-behavior:smooth;padding-right:2px}
+    .ai-msg{padding:10px 14px;border-radius:14px;max-width:92%;font-size:13px;line-height:1.8;animation:fadeUp 0.3s ease;white-space:pre-wrap}
+    .ai-msg.user{background:var(--gold);color:#000;align-self:flex-end;border-bottom-left-radius:4px;font-weight:600}
+    .ai-msg.bot{background:var(--card2);color:var(--text);align-self:flex-start;border-bottom-right-radius:4px;border:1px solid var(--border)}
+    .ai-msg.bot .ai-name{font-weight:700;color:var(--gold-light);font-size:11px;display:block;margin-bottom:4px}
+    .ai-msg .ai-buttons{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .ai-msg .ai-buttons button{background:var(--gold-glow);border:1px solid var(--gold);color:var(--gold-light);padding:4px 12px;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font)}
+    .ai-msg .badge-earned{display:inline-block;background:var(--gold);color:#000;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:700;margin:2px}
+    .ai-msg .ai-image{max-width:200px;border-radius:8px;margin-top:6px;border:1px solid var(--border);display:block}
+    .ai-msg .translation-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px;font-size:12px;background:var(--bg);padding:8px;border-radius:8px}
+    .ai-msg .translation-grid .lang{color:var(--muted)}
+    .ai-quick-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .ai-quick-actions button{background:var(--card);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font);transition:all 0.2s}
+    .ai-quick-actions button:active{transform:scale(0.93)}
+    .ai-quick-actions button:hover{border-color:var(--gold);color:var(--gold)}
+    .ai-input-row{display:flex;gap:8px;margin-top:8px}
+    .ai-input-row input{flex:1;background:var(--card);border:1px solid var(--border);border-radius:25px;padding:10px 16px;color:var(--text);font-size:13px;font-family:var(--font);outline:none}
+    .ai-input-row input:focus{border-color:var(--gold)}
+    .ai-input-row input::placeholder{color:var(--muted)}
+    .ai-input-row button{background:var(--gold);color:#000;border:none;border-radius:50%;width:44px;height:44px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .ai-input-row button:active{transform:scale(0.88)}
+    .ai-input-row button:disabled{opacity:0.4}
+    .ai-typing{display:none;align-self:flex-start;padding:8px 14px;background:var(--card2);border-radius:14px;border:1px solid var(--border);font-size:12px;color:var(--muted)}
+    .ai-typing.show{display:flex;align-items:center;gap:4px}
+    .ai-typing .dot{width:6px;height:6px;background:var(--muted);border-radius:50%;animation:dotBounce 1.4s ease-in-out infinite}
+    .ai-typing .dot:nth-child(2){animation-delay:0.2s}
+    .ai-typing .dot:nth-child(3){animation-delay:0.4s}
+    @keyframes dotBounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+    #savedSection{display:none;animation:fadeUp 0.5s ease}
+    .category-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:4px}
+    .category-tabs button{background:var(--bg);border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:16px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;font-family:var(--font);flex-shrink:0}
+    .category-tabs button.active{background:var(--gold);color:#000;border-color:var(--gold)}
+    .saved-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:10px;margin-top:10px}
+    .saved-item{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center;cursor:pointer;position:relative}
+    .saved-item:active{transform:scale(0.95)}
+    .saved-item .color-preview{width:100%;height:45px;border-radius:8px;margin-bottom:4px}
+    .saved-item .saved-label{font-size:10px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .saved-item .saved-hex{font-size:9px;color:var(--muted);font-family:monospace}
+    .saved-item .saved-cat{font-size:8px;color:var(--gold);font-weight:700}
+    .saved-item .del-saved{position:absolute;top:2px;left:2px;background:rgba(0,0,0,0.6);color:#e74c3c;border:none;width:18px;height:18px;border-radius:50%;font-size:10px}
+    .saved-empty{text-align:center;color:var(--muted);padding:30px 0;font-size:13px}
+    .saved-empty i{font-size:36px;display:block;margin-bottom:10px;opacity:0.3}
+    #compareSection{display:none;animation:fadeUp 0.5s ease}
+    .compare-slots{display:flex;gap:10px;align-items:center}
+    .compare-slot{flex:1}
+    .compare-slot .slot-box{height:90px;border-radius:14px;border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;text-align:center;cursor:pointer}
+    .compare-slot .slot-box.filled{border-style:solid}
+    .compare-slot .slot-label{text-align:center;font-size:11px;color:var(--muted);margin-top:6px;font-weight:700}
+    .compare-vs{font-size:20px;font-weight:900;color:var(--gold)}
+    .compare-result{display:none;margin-top:16px}
+    .compare-stat{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:8px}
+    .compare-stat .stat-label{font-size:11px;color:var(--muted);font-weight:700}
+    .compare-stat .stat-value{font-size:18px;font-weight:900;color:var(--gold-light);margin-top:2px}
+    .compare-stat .stat-desc{font-size:11px;color:var(--muted);margin-top:2px}
+    .compare-pick-hint{text-align:center;font-size:11px;color:var(--muted);margin-top:10px}
+    #gallerySection{display:none;animation:fadeUp 0.5s ease}
+    .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:10px}
+    .gallery-card{background:var(--bg);border-radius:12px;border:1px solid var(--border);overflow:hidden;padding:12px;text-align:center;cursor:pointer;transition:all 0.2s}
+    .gallery-card:active{transform:scale(0.95)}
+    .gallery-card .g-color{width:100%;height:80px;border-radius:8px;margin-bottom:8px;border:1px solid var(--border)}
+    .gallery-card .g-name{font-weight:700;font-size:12px;color:var(--text)}
+    .gallery-card .g-hex{font-size:10px;color:var(--muted);font-family:monospace}
+    .gallery-card .g-cat{font-size:9px;color:var(--gold);font-weight:700}
+    #dashboardSection{display:none;animation:fadeUp 0.5s ease}
+    .dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+    .dash-card{background:var(--bg);border-radius:12px;padding:14px;text-align:center;border:1px solid var(--border)}
+    .dash-card .dash-number{font-size:28px;font-weight:900;color:var(--gold-light)}
+    .dash-card .dash-label{font-size:11px;color:var(--muted);margin-top:4px}
+    #sheetOverlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);opacity:0;pointer-events:none;transition:opacity 0.35s ease;z-index:200;backdrop-filter:blur(4px)}
+    #sheetOverlay.show{opacity:1;pointer-events:auto}
+    #bottomSheet,#settingsSheet{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-radius:24px 24px 0 0;padding:20px;z-index:201;transform:translateY(100%);transition:transform 0.4s cubic-bezier(.32,.72,0,1);max-height:80vh;overflow-y:auto}
+    #bottomSheet.show,#settingsSheet.show{transform:translateY(0)}
+    .sheet-handle{width:44px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 16px}
+    #bottomSheet h3,#settingsSheet h3{color:var(--gold);font-size:17px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+    #bottomSheet .step{display:flex;gap:10px;margin-bottom:12px;font-size:13px;line-height:1.6;align-items:flex-start}
+    #bottomSheet .step .num{background:var(--gold);color:#000;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;flex-shrink:0}
+    .settings-field{margin-bottom:14px}
+    .settings-field label{font-size:12px;color:var(--muted);font-weight:700;display:block;margin-bottom:6px}
+    .settings-field input[type="text"]{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:var(--font);font-size:13px;outline:none}
+    .settings-field input[type="color"]{width:100%;height:44px;border:1px solid var(--border);border-radius:10px;background:var(--bg)}
+    .emoji-picker{display:flex;gap:6px;flex-wrap:wrap}
+    .emoji-picker button{background:var(--bg);border:1px solid var(--border);border-radius:10px;font-size:20px;padding:6px 10px;cursor:pointer}
+    .emoji-picker button.active{border-color:var(--gold);background:var(--gold-glow)}
+    #settingsSheet .save-settings-btn{width:100%;background:linear-gradient(135deg,var(--gold),var(--gold-light));color:#000;border:none;padding:12px;border-radius:12px;font-weight:900;font-family:var(--font);margin-top:6px}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:6px 0 max(6px,env(safe-area-inset-bottom));z-index:100;backdrop-filter:blur(12px)}
+    .nav-item{display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--muted);font-size:9px;cursor:pointer;background:none;border:none;padding:4px 10px;border-radius:8px;min-width:50px;transition:all 0.2s}
+    .nav-item.active{color:var(--gold)}
+    .nav-item:active{transform:scale(0.88)}
+    .nav-item .nav-icon{font-size:18px;position:relative}
+    #toastContainer{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:500;align-items:center;pointer-events:none;width:90%;max-width:380px}
+    .toast{background:var(--gold);color:#000;font-weight:700;font-size:12px;padding:8px 18px;border-radius:30px;box-shadow:0 4px 20px rgba(0,0,0,0.3);opacity:0;transform:translateY(10px) scale(0.95);transition:all 0.35s cubic-bezier(.34,1.56,.64,1);width:100%;text-align:center}
+    .toast.show{opacity:1;transform:translateY(0) scale(1)}
+    @media(min-width:768px){body{max-width:480px;margin:0 auto}.bottom-nav{max-width:480px;left:50%;transform:translateX(-50%);border-radius:16px 16px 0 0}}
+  </style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="logo" id="splashLogo">🎨</div>
+  <div class="brand" id="splashBrand">Colormix<span>AI Pro</span></div>
+  <div class="status">جاري تجهيز البوت الذكي...</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<div id="toastContainer"></div>
+
+<div id="magnifier">
+  <canvas id="magCanvas" width="110" height="110"></canvas>
+  <div class="crosshair"></div>
+  <div class="zoom-label" id="zoomLabel">1x</div>
+</div>
+
+<div class="top-bar">
+  <div class="left-group">
+    <button class="icon-btn" id="themeToggle"><i class="fas fa-moon"></i></button>
+    <button class="icon-btn" id="settingsBtn"><i class="fas fa-cog"></i></button>
+    <button class="icon-btn" id="infoBtn"><i class="fas fa-question-circle"></i></button>
+  </div>
+  <button class="icon-btn" id="cameraBtn"><i class="fas fa-camera"></i></button>
+</div>
+
+<h1 id="appTitle"><i class="fas fa-palette"></i>ColorMix <span style="color:var(--text);font-weight:400;">AI Pro</span></h1>
+<p class="subtitle"><i class="fas fa-robot"></i> بوت ذكي + كل الإضافات — اسأل عن أي حاجة</p>
+
+<div class="card" id="mainCard">
+  <div class="card-title"><i class="fas fa-image"></i> رفع الصورة</div>
+  <div class="upload-box" id="uploadBox"><span class="big-icon"><i class="fas fa-cloud-upload-alt"></i></span><div>اضغط لرفع الصورة</div></div>
+  <div id="imgWrap">
+    <div class="capture-toolbar" id="captureToolbar" style="display:none;">
+      <button class="mode-btn active" data-mode="single"><i class="fas fa-crosshairs"></i>نقطة واحدة</button>
+      <button class="mode-btn" data-mode="multi"><i class="fas fa-braille"></i>متوسط 3 نقاط</button>
+      <button id="cropModeBtn"><i class="fas fa-crop-alt"></i>قص</button>
+    </div>
+    <div class="skeleton" id="skeleton"></div>
+    <img id="uploadedImg" crossorigin="anonymous">
+    <div id="picker"></div>
+    <div id="cropOverlay"><div id="cropBox"><div class="crop-handle"><i class="fas fa-arrows-alt-h"></i></div></div>
+      <div class="crop-actions"><button class="cancel" id="cropCancelBtn">إلغاء</button><button id="cropConfirmBtn"><i class="fas fa-check"></i> قص الصورة</button></div>
+    </div>
+  </div>
+  <p class="hint" id="hintText"><i class="fas fa-upload"></i> ارفع صورة أو اسأل البوت</p>
+  <div class="multi-hint-bar" id="multiHintBar">
+    <button id="multiCalcBtn">احسب المتوسط</button>
+    <button class="reset" id="multiResetBtn">إعادة</button>
+  </div>
+  <canvas id="hiddenCanvas" style="display:none;"></canvas>
+
+  <div class="name-search-row">
+    <input type="text" id="nameSearchInput" placeholder="اكتب اسم لون بالعربي (بيج، كافيه، سماوي...)">
+    <button id="nameSearchBtn"><i class="fas fa-search"></i></button>
+  </div>
+  <div class="name-search-result" id="nameSearchResult">
+    <div class="swatch" id="nameSearchSwatch"></div>
+    <div style="flex:1;"><div style="font-weight:700; font-size:13px;" id="nameSearchLabel"></div><div style="font-size:11px; color:var(--muted);" id="nameSearchHex"></div></div>
+    <button class="icon-btn" id="useNameColorBtn"><i class="fas fa-flask"></i></button>
+  </div>
+
+  <div id="resultSection">
+    <div class="card-title" style="margin-top:10px;"><i class="fas fa-flask"></i> نتيجة الخلط</div>
+    <div class="result-row"><div style="flex:1;"><div class="big-swatch" id="targetSwatch"><span class="hex-label" id="targetHexLabel">#000000</span></div><div class="swatch-label">اللون المطلوب</div></div><div class="vs">≈</div><div style="flex:1;"><div class="big-swatch" id="mixedSwatch"><span class="hex-label" id="mixedHexLabel">#000000</span></div><div class="swatch-label">أقرب نتيجة</div></div></div>
+    <p class="accuracy" id="accuracyText"></p>
+    <div class="color-codes" id="colorCodes"></div>
+    <div class="mix-list" id="mixList"></div>
+    <div class="ratio-note" id="ratioNote"></div>
+    <div class="brand-match" id="brandMatch" style="display:none;">
+      <div class="brand-swatch" id="brandSwatch"></div>
+      <div class="brand-info"><div class="brand-name" id="brandName"></div><div class="brand-code" id="brandCode"></div><div style="color:var(--muted); font-size:9px; margin-top:2px;">* اسم تقريبي شائع بالسوق</div></div>
+    </div>
+    <div class="result-actions">
+      <button class="primary" id="saveColorBtn"><i class="fas fa-bookmark"></i>حفظ</button>
+      <button id="askAiBtn"><i class="fas fa-robot"></i>اسأل البوت</button>
+      <button id="shareBtn"><i class="fas fa-share-alt"></i>مشاركة</button>
+      <button id="jpgBtn"><i class="fas fa-image"></i>JPG</button>
+      <button id="pdfBtn"><i class="fas fa-file-pdf"></i>PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="paletteSection">
+  <div class="card-title"><i class="fas fa-paint-bucket"></i> الألوان المتوفرة عندي</div>
+  <p style="font-size:12px; color:var(--muted); margin-bottom:8px;"><i class="fas fa-info-circle"></i> أضف الألوان اللي معاك باستخدام عجلة الألوان</p>
+  <div class="palette-grid" id="paletteGrid"></div>
+  <div class="palette-info"><span class="count" id="paletteCount">0 لون</span><span style="font-size:10px;">اضغط على لون لتفعيله/إلغائه</span></div>
+  <div class="add-color-area">
+    <div class="color-wheel-wrapper"><div id="colorWheel"></div></div>
+    <div class="color-preview-bar">
+      <div class="selected-color" id="selectedColorPreview" style="background:#d4a843;"></div>
+      <span class="hex-display" id="selectedHexDisplay">#D4A843</span>
+      <input type="text" class="name-input" id="newColorName" placeholder="اسم اللون" maxlength="20">
+      <button class="add-btn" id="addColorBtn"><i class="fas fa-plus"></i> أضف</button>
+    </div>
+  </div>
+  <div class="palette-actions">
+    <button id="usePaletteBtn" style="background:var(--gold); color:#000; border-color:var(--gold);"><i class="fas fa-check"></i> استخدم الألوان المختارة</button>
+    <button id="exportPaletteBtn"><i class="fas fa-download"></i> تصدير</button>
+    <button id="resetPaletteBtn"><i class="fas fa-undo"></i> استعادة</button>
+    <button id="clearPaletteBtn" class="danger"><i class="fas fa-trash"></i> مسح الكل</button>
+  </div>
+</div>
+
+<div class="card" id="aiSection">
+  <div class="card-title"><i class="fas fa-robot"></i> المساعد الذكي — Gemini</div>
+  <div class="ai-container">
+    <div class="ai-status">
+      <span class="dot-live"></span> متصل
+      <select class="mode-select" id="aiMode">
+        <option value="ودود">😊 ودود</option>
+        <option value="محترف">🧑‍💻 محترف</option>
+        <option value="مختصر">⚡ مختصر</option>
+        <option value="مفصل">📖 مفصل</option>
+      </select>
+      <button class="voice-btn" id="voiceBtn" title="تشغيل/إيقاف الصوت"><i class="fas fa-volume-up"></i></button>
+      <button class="voice-btn" id="voiceInputBtn" title="إدخال صوتي"><i class="fas fa-microphone"></i></button>
+      <button class="voice-btn" id="clearChatBtn" title="مسح المحادثة"><i class="fas fa-trash-alt"></i></button>
+    </div>
+    <div class="ai-messages" id="aiMessages"></div>
+    <div class="ai-typing" id="aiTyping"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <div class="ai-quick-actions" id="aiQuickActions">
+      <button data-q="ازاي اخلط اللون البنفسجي؟">🟣 بنفسجي</button>
+      <button data-q="وش الألوان اللي تتناسب مع الأحمر؟">🔴 تنسيق</button>
+      <button data-q="انصحني بلون لغرفة نوم صغيرة">🛏️ غرفة نوم</button>
+      <button data-q="أعطيني تحدي ألوان النهاردة">🏆 تحدي</button>
+      <button data-q="حلل شخصيتي من اختياراتي للألوان">🧠 شخصيتي</button>
+      <button data-q="أعطيني استشارة لمشروع مطعم">💼 استشارة</button>
+      <button data-q="هاتلي صورة للون الفيروزي">🖼️ صورة لون</button>
+    </div>
+    <div class="ai-input-row">
+      <input type="text" id="aiInput" placeholder="اكتب سؤالك عن الألوان..." maxlength="300">
+      <button id="aiSendBtn"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="savedSection">
+  <div class="card-title"><i class="fas fa-star"></i> المحفوظات <span style="font-size:12px;font-weight:400;color:var(--muted);" id="savedCount">(0)</span></div>
+  <div class="category-tabs" id="categoryTabs"></div>
+  <input type="text" id="searchSaved" placeholder="🔍 بحث في المحفوظات..." style="width:100%;margin:6px 0 4px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 12px;color:var(--text);font-family:var(--font);font-size:12px;outline:none;">
+  <div class="saved-grid" id="savedGrid"></div>
+  <div class="saved-empty" id="savedEmpty"><i class="fas fa-box-open"></i>لا توجد ألوان محفوظة</div>
+  <button class="icon-btn" id="clearSavedBtn" style="width:100%; margin-top:8px; color:#e74c3c; border-color:#e74c3c; font-weight:700;"><i class="fas fa-trash-alt"></i> مسح فئة "الكل"</button>
+</div>
+
+<div class="card" id="compareSection">
+  <div class="card-title"><i class="fas fa-balance-scale"></i> مقارنة لونين</div>
+  <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">اختر لونين محفوظين عشان تشوف الفرق</p>
+  <div class="compare-slots">
+    <div class="compare-slot"><div class="slot-box" id="slotA"><span>اضغط لاختيار لون A</span></div><div class="slot-label">لون A</div></div>
+    <div class="compare-vs">VS</div>
+    <div class="compare-slot"><div class="slot-box" id="slotB"><span>اضغط لاختيار لون B</span></div><div class="slot-label">لون B</div></div>
+  </div>
+  <p class="compare-pick-hint">هيتم الاختيار من المحفوظات</p>
+  <div class="compare-result" id="compareResult">
+    <div class="compare-stat"><div class="stat-label">فرق اللون (Delta E)</div><div class="stat-value" id="deltaEValue">-</div><div class="stat-desc" id="deltaEDesc">-</div></div>
+    <div class="compare-stat"><div class="stat-label">نسبة التباين</div><div class="stat-value" id="contrastValue">-</div><div class="stat-desc" id="contrastDesc">-</div></div>
+  </div>
+</div>
+
+<div class="card" id="gallerySection">
+  <div class="card-title"><i class="fas fa-images"></i> معرض الألوان</div>
+  <div class="gallery-grid" id="galleryGrid"></div>
+</div>
+
+<div class="card" id="dashboardSection">
+  <div class="card-title"><i class="fas fa-chart-pie"></i> لوحة التحكم</div>
+  <div class="dash-grid" id="dashGrid"></div>
+</div>
+
+<div id="sheetOverlay"></div>
+<div id="bottomSheet"><div class="sheet-handle"></div><h3><i class="fas fa-lightbulb"></i> الدليل الشامل</h3>
+  <div class="step"><div class="num">1</div><div><strong>ارفع صورة</strong> أو استخدم الكاميرا</div></div>
+  <div class="step"><div class="num">2</div><div><strong>اختار وضع الالتقاط:</strong> نقطة واحدة، متوسط 3 نقط، أو قص</div></div>
+  <div class="step"><div class="num">3</div><div>استخدم <strong>إصبعين للزووم</strong> على العدسة المكبرة</div></div>
+  <div class="step"><div class="num">4</div><div>احفظ اللون في <strong>فئة/مجلد</strong> عشان تلاقيه بسهولة</div></div>
+  <div class="step"><div class="num">5</div><div>من تاب <strong>مقارنة</strong> شوف الفرق بين أي لونين</div></div>
+  <div class="step"><div class="num">6</div><div>اسأل <strong>البوت</strong> أي حاجة، وقوله "هاتلي صورة للون كذا" عشان يبعتلك مربع لوني!</div></div>
+</div>
+
+<div id="settingsSheet"><div class="sheet-handle"></div><h3><i class="fas fa-palette"></i> هوية التطبيق</h3>
+  <div class="settings-field"><label>اسم البراند</label><input type="text" id="brandNameInput" placeholder="مثال: A.M Digital Colors" maxlength="24"></div>
+  <div class="settings-field"><label>الشعار (إيموجي)</label><div class="emoji-picker" id="emojiPicker">
+    <button data-emoji="🎨">🎨</button><button data-emoji="🖌️">🖌️</button><button data-emoji="🏠">🏠</button>
+    <button data-emoji="✨">✨</button><button data-emoji="🎯">🎯</button><button data-emoji="💎">💎</button>
+  </div></div>
+  <div class="settings-field"><label>لون البراند الأساسي</label><input type="color" id="brandColorInput" value="#d4a843"></div>
+  <button class="save-settings-btn" id="saveBrandBtn"><i class="fas fa-check"></i> حفظ الهوية</button>
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-item active" data-tab="mix"><span class="nav-icon"><i class="fas fa-palette"></i></span>خلط</button>
+  <button class="nav-item" data-tab="palette"><span class="nav-icon"><i class="fas fa-paint-bucket"></i></span>لوحتي</button>
+  <button class="nav-item" data-tab="ai"><span class="nav-icon"><i class="fas fa-robot"></i></span>البوت</button>
+  <button class="nav-item" data-tab="saved"><span class="nav-icon"><i class="fas fa-star"></i></span>محفوظات</button>
+  <button class="nav-item" data-tab="compare"><span class="nav-icon"><i class="fas fa-balance-scale"></i></span>مقارنة</button>
+  <button class="nav-item" data-tab="gallery"><span class="nav-icon"><i class="fas fa-images"></i></span>معرض</button>
+  <button class="nav-item" data-tab="dashboard"><span class="nav-icon"><i class="fas fa-chart-pie"></i></span>تحكم</button>
+</div>
+
+<script>
+// ============================================================
+// 1) SPLASH + THEME + TOAST + BRANDING
+// ============================================================
+window.addEventListener('load', ()=> setTimeout(()=> document.getElementById('splash').classList.add('hide'), 1400));
+
+function showToast(msg, icon = '✨') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `${icon} ${msg}`;
+  c.appendChild(t);
+  requestAnimationFrame(()=> t.classList.add('show'));
+  setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=> t.remove(), 400); }, 2200);
+}
+
+let brandSettings = JSON.parse(localStorage.getItem('brandSettings')) || { name: 'ColorMix AI Pro', emoji: '🎨', color: '#d4a843' };
+function applyBranding() {
+  document.getElementById('splashBrand').innerHTML = brandSettings.name.split(' ')[0] + '<span>' + brandSettings.name.split(' ').slice(1).join(' ') + '</span>';
+  document.getElementById('splashLogo').textContent = brandSettings.emoji;
+  document.getElementById('appTitle').innerHTML = `<i class="fas fa-palette"></i>${brandSettings.name}`;
+  document.title = brandSettings.name;
+  document.documentElement.style.setProperty('--gold', brandSettings.color);
+  const rgb = hexToRgb(brandSettings.color);
+  document.documentElement.style.setProperty('--gold-light', rgbToHex(Math.min(255,rgb.r+40), Math.min(255,rgb.g+40), Math.min(255,rgb.b+40)));
+  document.documentElement.style.setProperty('--gold-glow', `rgba(${rgb.r},${rgb.g},${rgb.b},0.15)`);
+}
+const themeToggle = document.getElementById('themeToggle');
+function applyTheme() {
+  const saved = localStorage.getItem('theme') || 'dark';
+  document.body.classList.toggle('light', saved === 'light');
+  themeToggle.innerHTML = saved === 'light' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+}
+themeToggle.addEventListener('click', ()=>{
+  const isLight = document.body.classList.toggle('light');
+  localStorage.setItem('theme', isLight ? 'light' : 'dark');
+  themeToggle.innerHTML = isLight ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+});
+
+const settingsSheet = document.getElementById('settingsSheet');
+document.getElementById('settingsBtn').addEventListener('click', ()=>{
+  document.getElementById('brandNameInput').value = brandSettings.name;
+  document.getElementById('brandColorInput').value = brandSettings.color;
+  document.querySelectorAll('#emojiPicker button').forEach(b=> b.classList.toggle('active', b.dataset.emoji === brandSettings.emoji));
+  sheetOverlayShow(settingsSheet);
+});
+document.querySelectorAll('#emojiPicker button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{ document.querySelectorAll('#emojiPicker button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); });
+});
+document.getElementById('saveBrandBtn').addEventListener('click', ()=>{
+  const activeEmoji = document.querySelector('#emojiPicker button.active');
+  brandSettings = {
+    name: document.getElementById('brandNameInput').value.trim() || 'ColorMix AI Pro',
+    emoji: activeEmoji ? activeEmoji.dataset.emoji : brandSettings.emoji,
+    color: document.getElementById('brandColorInput').value
+  };
+  localStorage.setItem('brandSettings', JSON.stringify(brandSettings));
+  applyBranding();
+  closeAllSheets();
+  showToast('تم حفظ الهوية الجديدة ✅');
+});
+
+const sheetOverlay = document.getElementById('sheetOverlay');
+const bottomSheet = document.getElementById('bottomSheet');
+function sheetOverlayShow(sheetEl){ sheetOverlay.classList.add('show'); sheetEl.classList.add('show'); }
+function closeAllSheets(){ sheetOverlay.classList.remove('show'); bottomSheet.classList.remove('show'); settingsSheet.classList.remove('show'); }
+document.getElementById('infoBtn').addEventListener('click', ()=> sheetOverlayShow(bottomSheet));
+sheetOverlay.addEventListener('click', closeAllSheets);
+
+// ============================================================
+// 2) NAVIGATION
+// ============================================================
+const navItems = document.querySelectorAll('.nav-item');
+const sections = {
+  mix: document.getElementById('mainCard'),
+  palette: document.getElementById('paletteSection'),
+  ai: document.getElementById('aiSection'),
+  saved: document.getElementById('savedSection'),
+  compare: document.getElementById('compareSection'),
+  gallery: document.getElementById('gallerySection'),
+  dashboard: document.getElementById('dashboardSection')
+};
+
+function switchTab(tab) {
+  navItems.forEach(n => n.classList.remove('active'));
+  const target = document.querySelector(`[data-tab="${tab}"]`);
+  if (target) target.classList.add('active');
+  Object.values(sections).forEach(s=> s.style.display='none');
+  if (sections[tab]) sections[tab].style.display = 'block';
+  if (tab === 'palette') { renderPalette(); setTimeout(initColorWheel, 300); }
+  if (tab === 'saved') { renderCategories(); renderSavedColors(); }
+  if (tab === 'gallery') { renderGallery(); }
+  if (tab === 'dashboard') { renderDashboard(); }
+}
+navItems.forEach(item => item.addEventListener('click', ()=> switchTab(item.dataset.tab)));
+
+// ============================================================
+// 3) COLOR ENGINE
+// ============================================================
+function hexToRgb(hex){
+  if (!hex || hex === '#') return { r:0, g:0, b:0 };
+  const clean = hex.replace('#', '');
+  if (clean.length === 3) return { r: parseInt(clean[0]+clean[0],16), g: parseInt(clean[1]+clean[1],16), b: parseInt(clean[2]+clean[2],16) };
+  return { r: parseInt(clean.slice(0,2),16), g: parseInt(clean.slice(2,4),16), b: parseInt(clean.slice(4,6),16) };
+}
+function rgbToHex(r,g,b){ const c=x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0'); return '#'+c(r)+c(g)+c(b); }
+function rgbToCMY(r,g,b){ return { c:1-r/255, m:1-g/255, y:1-b/255 }; }
+function cmyToRgb(c,m,y){ return { r:(1-c)*255, g:(1-m)*255, b:(1-y)*255 }; }
+function rgbToLab(r,g,b){
+  let [rr,gg,bb]=[r,g,b].map(v=>{v/=255; return v>0.04045?Math.pow((v+0.055)/1.055,2.4):v/12.92;});
+  let x=(rr*0.4124+gg*0.3576+bb*0.1805)/0.95047, y=(rr*0.2126+gg*0.7152+bb*0.0722)/1.0, z=(rr*0.0193+gg*0.1192+bb*0.9505)/1.08883;
+  [x,y,z]=[x,y,z].map(v=> v>0.008856?Math.cbrt(v):(7.787*v+16/116));
+  return { L:116*y-16, a:500*(x-y), b:200*(y-z) };
+}
+function deltaE(l1,l2){ return Math.sqrt((l1.L-l2.L)**2+(l1.a-l2.a)**2+(l1.b-l2.b)**2); }
+function relativeLuminance(r,g,b){
+  const [rr,gg,bb] = [r,g,b].map(v=>{ v/=255; return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); });
+  return 0.2126*rr + 0.7152*gg + 0.0722*bb;
+}
+function contrastRatio(hex1, hex2){
+  const c1 = hexToRgb(hex1), c2 = hexToRgb(hex2);
+  const l1 = relativeLuminance(c1.r,c1.g,c1.b), l2 = relativeLuminance(c2.r,c2.g,c2.b);
+  return (Math.max(l1,l2) + 0.05) / (Math.min(l1,l2) + 0.05);
+}
+function rgbToHSL(r,g,b){ r/=255; g/=255; b/=255; const max=Math.max(r,g,b), min=Math.min(r,g,b); let h=0,s=0,l=(max+min)/2; if(max!==min){ const d=max-min; s=l>0.5?d/(2-max-min):d/(max+min); if(max===r) h=((g-b)/d+(g<b?6:0))/6; else if(max===g) h=((b-r)/d+2)/6; else h=((r-g)/d+4)/6; } return { h:Math.round(h*360), s:Math.round(s*100), l:Math.round(l*100) }; }
+function getColorCodes(hex){
+  const rgb = hexToRgb(hex); const r=rgb.r,g=rgb.g,b=rgb.b;
+  const c=1-r/255,m=1-g/255,y=1-b/255,k=Math.min(c,m,y);
+  const cmyk={ c:Math.round((c-k)/(1-k||1)*100), m:Math.round((m-k)/(1-k||1)*100), y:Math.round((y-k)/(1-k||1)*100), k:Math.round(k*100)};
+  const hsl = rgbToHSL(r,g,b);
+  return { HEX: hex.toUpperCase(), RGB: `rgb(${r}, ${g}, ${b})`, CMYK: `cmyk(${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%)`, HSL: `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)` };
+}
+
+let PAINTS = {}, paintKeys = [], paintCMY = {};
+const DEFAULT_PALETTE = [
+  { name: 'أحمر', hex: '#C1272D' }, { name: 'أصفر', hex: '#F4D03F' },
+  { name: 'أزرق', hex: '#1B4F8C' }, { name: 'أبيض', hex: '#FFFFFF' },
+  { name: 'أسود', hex: '#161616' }, { name: 'بني', hex: '#6B4226' }
+];
+let customPalette = JSON.parse(localStorage.getItem('customPalette')) || JSON.parse(JSON.stringify(DEFAULT_PALETTE));
+let activePaletteColors = JSON.parse(localStorage.getItem('activePaletteColors')) || customPalette.map(c => c.hex);
+
+function rebuildPaintsFromPalette() {
+  const activeColors = customPalette.filter(c => activePaletteColors.includes(c.hex));
+  PAINTS = {};
+  (activeColors.length ? activeColors : customPalette).forEach(c => { PAINTS[c.name] = c.hex; });
+  paintKeys = Object.keys(PAINTS);
+  paintCMY = {};
+  paintKeys.forEach(k => { const rgb = hexToRgb(PAINTS[k]); paintCMY[k] = rgbToCMY(rgb.r, rgb.g, rgb.b); });
+}
+
+function findBestMix(targetHex){
+  if (paintKeys.length === 0) return { weights: [], mixedRgb: {r:128,g:128,b:128}, distance: 100 };
+  const targetRgb = hexToRgb(targetHex);
+  const targetLab = rgbToLab(targetRgb.r, targetRgb.g, targetRgb.b);
+  function evalWeights(weights){
+    let c=0,m=0,y=0;
+    paintKeys.forEach((k,i)=>{ c+=paintCMY[k].c*weights[i]; m+=paintCMY[k].m*weights[i]; y+=paintCMY[k].y*weights[i]; });
+    const mixedRgb = cmyToRgb(c,m,y);
+    return { dist: deltaE(targetLab, rgbToLab(mixedRgb.r,mixedRgb.g,mixedRgb.b)), rgb: mixedRgb };
+  }
+  function normalize(w){ const s=w.reduce((a,b)=>a+b,0)||1; return w.map(x=>Math.max(0,x)/s); }
+  let best = normalize(paintKeys.map(()=>Math.random()));
+  let bestEval = evalWeights(best);
+  for(let i=0;i<2000;i++){
+    let trial = normalize(best.map(w=> w+(Math.random()-0.5)*0.25));
+    const res = evalWeights(trial);
+    if(res.dist < bestEval.dist){ best=trial; bestEval=res; }
+  }
+  return { weights: best, mixedRgb: bestEval.rgb, distance: bestEval.dist };
+}
+function formatResult(weights){
+  if (!weights || weights.length === 0) return [];
+  let percents = weights.map(w=>Math.round(w*100));
+  const items = paintKeys.map((k,i)=>({name:k, percent:percents[i]})).filter(it=>it.percent>=3).sort((a,b)=>b.percent-a.percent);
+  const sum = items.reduce((a,b)=>a+b.percent,0)||1;
+  items.forEach(it=> it.percent = Math.round(it.percent/sum*100));
+  return items;
+}
+function gcd(a,b){ return b===0?a:gcd(b,a%b); }
+function simplifyRatio(items){
+  if(!items.length) return '—';
+  const vals = items.map(i=>Math.round(i.percent/5)||1);
+  let g=vals.reduce((a,b)=>gcd(a,b)); g=g||1;
+  return items.map((it,i)=>`${vals[i]/g} ${it.name}`).join(' : ');
+}
+
+// ============================================================
+// 4) IMAGE UPLOAD + CROP + MULTI-POINT + MAGNIFIER
+// ============================================================
+const uploadBox = document.getElementById('uploadBox');
+const fileInput = document.createElement('input');
+fileInput.type='file'; fileInput.accept='image/*'; fileInput.style.display='none';
+document.body.appendChild(fileInput);
+uploadBox.addEventListener('click', ()=> fileInput.click());
+fileInput.addEventListener('change', e=>{ if(e.target.files[0]) handleFile(e.target.files[0]); });
+document.getElementById('cameraBtn').addEventListener('click', ()=>{
+  const camInput = document.createElement('input');
+  camInput.type='file'; camInput.accept='image/*'; camInput.capture='environment';
+  camInput.addEventListener('change', e=>{ if(e.target.files[0]) handleFile(e.target.files[0]); });
+  camInput.click();
+});
+function handleFile(file){
+  if(!file.type.startsWith('image/')){ showToast('الرجاء اختيار صورة'); return; }
+  document.getElementById('imgWrap').style.display='block';
+  document.getElementById('skeleton').style.display='block';
+  document.getElementById('captureToolbar').style.display='flex';
+  const imgEl = document.getElementById('uploadedImg');
+  imgEl.classList.remove('loaded');
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    imgEl.src = ev.target.result;
+    imgEl.onload = ()=>{
+      setTimeout(()=>{ document.getElementById('skeleton').style.display='none'; imgEl.classList.add('loaded'); }, 300);
+      document.getElementById('hintText').innerHTML = '<i class="fas fa-hand-pointer"></i> اضغط على أي لون';
+      const canvas = document.getElementById('hiddenCanvas');
+      canvas.width = imgEl.naturalWidth; canvas.height = imgEl.naturalHeight;
+      canvas.getContext('2d').drawImage(imgEl,0,0);
+      showToast('تم رفع الصورة ✅');
+      switchTab('mix');
+    };
+  };
+  reader.readAsDataURL(file);
+}
+
+// CROP
+const cropOverlay = document.getElementById('cropOverlay');
+const cropBox = document.getElementById('cropBox');
+document.getElementById('cropModeBtn').addEventListener('click', ()=>{
+  const img = document.getElementById('uploadedImg');
+  const rect = img.getBoundingClientRect();
+  const w = rect.width * 0.7, h = rect.height * 0.5;
+  cropBox.style.width = w+'px'; cropBox.style.height = h+'px';
+  cropBox.style.left = ((rect.width-w)/2)+'px'; cropBox.style.top = ((rect.height-h)/2)+'px';
+  cropOverlay.style.display = 'block';
+});
+document.getElementById('cropCancelBtn').addEventListener('click', ()=> cropOverlay.style.display='none');
+document.getElementById('cropConfirmBtn').addEventListener('click', ()=>{
+  const img = document.getElementById('uploadedImg');
+  const rect = img.getBoundingClientRect();
+  const scaleX = img.naturalWidth / rect.width, scaleY = img.naturalHeight / rect.height;
+  const cropX = cropBox.offsetLeft * scaleX, cropY = cropBox.offsetTop * scaleY;
+  const cropW = cropBox.offsetWidth * scaleX, cropH = cropBox.offsetHeight * scaleY;
+  const tempCanvas = document.createElement('canvas');
+  tempCanvas.width = cropW; tempCanvas.height = cropH;
+  tempCanvas.getContext('2d').drawImage(img, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+  img.src = tempCanvas.toDataURL('image/png');
+  img.onload = ()=>{ const canvas = document.getElementById('hiddenCanvas'); canvas.width = img.naturalWidth; canvas.height = img.naturalHeight; canvas.getContext('2d').drawImage(img,0,0); showToast('تم قص الصورة ✂️'); };
+  cropOverlay.style.display = 'none';
+});
+
+// MULTI-POINT
+let captureMode = 'single';
+let multiPoints = [];
+document.querySelectorAll('.mode-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    captureMode = btn.dataset.mode;
+    document.getElementById('multiHintBar').style.display = captureMode === 'multi' ? 'flex' : 'none';
+    resetMultiPoints();
+  });
+});
+function resetMultiPoints(){ multiPoints = []; document.querySelectorAll('.multi-marker').forEach(m=>m.remove()); }
+document.getElementById('multiResetBtn').addEventListener('click', resetMultiPoints);
+document.getElementById('multiCalcBtn').addEventListener('click', ()=>{
+  if(multiPoints.length < 2){ showToast('اختار نقطتين على الأقل'); return; }
+  const avg = multiPoints.reduce((acc,p)=>({r:acc.r+p.r, g:acc.g+p.g, b:acc.b+p.b}), {r:0,g:0,b:0});
+  const n = multiPoints.length;
+  const avgHex = rgbToHex(avg.r/n, avg.g/n, avg.b/n);
+  runMixEngine(avgHex);
+  showToast(`تم حساب متوسط ${n} نقاط ✅`);
+});
+
+// MAGNIFIER
+const magnifier = document.getElementById('magnifier');
+const magCtx = document.getElementById('magCanvas').getContext('2d');
+const picker = document.getElementById('picker');
+let isPicking = false, magZoom = 1, pinchStartDist = null, pinchStartZoom = 1, lastPickEvent = null;
+const BASE_SRC_SIZE = 22;
+const imgEl = document.getElementById('uploadedImg');
+
+imgEl.addEventListener('touchstart', e=>{
+  if (cropOverlay.style.display === 'block') return;
+  if (e.touches.length === 2) {
+    pinchStartDist = getTouchDistance(e.touches);
+    pinchStartZoom = magZoom;
+    isPicking = false;
+    e.preventDefault();
+  } else {
+    isPicking = true;
+    doPick(e.touches[0]);
+  }
+}, {passive:false});
+document.addEventListener('touchmove', e=>{
+  if (e.touches.length === 2 && pinchStartDist) {
+    const newDist = getTouchDistance(e.touches);
+    let scale = newDist / pinchStartDist;
+    magZoom = Math.min(3, Math.max(0.5, pinchStartZoom * scale));
+    document.getElementById('zoomLabel').textContent = magZoom.toFixed(1)+'x';
+    if (lastPickEvent) doPick(lastPickEvent, true);
+    e.preventDefault();
+  } else if (isPicking && e.touches.length === 1) { e.preventDefault(); doPick(e.touches[0]); }
+}, {passive:false});
+document.addEventListener('touchend', e=>{
+  if (e.touches.length < 2) pinchStartDist = null;
+  if (e.touches.length === 0) { isPicking = false; magnifier.style.display='none'; }
+});
+function getTouchDistance(touches){
+  const dx = touches[0].clientX - touches[1].clientX, dy = touches[0].clientY - touches[1].clientY;
+  return Math.sqrt(dx*dx + dy*dy);
+}
+
+function doPick(e, redrawOnly=false){
+  const img = document.getElementById('uploadedImg');
+  const rect = img.getBoundingClientRect();
+  const clientX = e.clientX, clientY = e.clientY;
+  if(!redrawOnly && (clientX<rect.left||clientX>rect.right||clientY<rect.top||clientY>rect.bottom)) return;
+  lastPickEvent = e;
+  const x = Math.floor((clientX-rect.left)*(img.naturalWidth/rect.width));
+  const y = Math.floor((clientY-rect.top)*(img.naturalHeight/rect.height));
+  const canvas = document.getElementById('hiddenCanvas');
+  const pixel = canvas.getContext('2d').getImageData(Math.max(0,x),Math.max(0,y),1,1).data;
+  const hex = rgbToHex(pixel[0],pixel[1],pixel[2]);
+
+  let magX = Math.min(Math.max(clientX,65),window.innerWidth-65);
+  let magY = Math.min(Math.max(clientY,130),window.innerHeight-65);
+  magnifier.style.left = magX+'px'; magnifier.style.top = magY+'px'; magnifier.style.display='block';
+  const srcSize = BASE_SRC_SIZE / magZoom;
+  const srcX=Math.max(0,x-srcSize/2), srcY=Math.max(0,y-srcSize/2);
+  magCtx.clearRect(0,0,110,110);
+  magCtx.drawImage(canvas, srcX, srcY, srcSize, srcSize, 0, 0, 110, 110);
+  if (redrawOnly) return;
+
+  picker.style.left=(clientX-rect.left)+'px'; picker.style.top=(clientY-rect.top)+'px';
+  picker.style.display='block'; picker.style.background=hex;
+  requestAnimationFrame(()=> picker.classList.add('show'));
+  if (navigator.vibrate) navigator.vibrate(25);
+  if (captureMode === 'single') runMixEngine(hex);
+}
+
+// Multi-point add
+imgEl.addEventListener('touchstart', e=>{
+  if (captureMode !== 'multi' || cropOverlay.style.display === 'block') return;
+  if (multiPoints.length >= 3) { showToast('وصلت لحد أقصى 3 نقاط'); return; }
+  const rect = imgEl.getBoundingClientRect();
+  const t = e.touches[0];
+  const x = Math.floor((t.clientX-rect.left)*(imgEl.naturalWidth/rect.width));
+  const y = Math.floor((t.clientY-rect.top)*(imgEl.naturalHeight/rect.height));
+  const canvas = document.getElementById('hiddenCanvas');
+  const pixel = canvas.getContext('2d').getImageData(Math.max(0,x),Math.max(0,y),1,1).data;
+  multiPoints.push({ r: pixel[0], g: pixel[1], b: pixel[2] });
+  const marker = document.createElement('div');
+  marker.className = 'multi-marker';
+  marker.textContent = multiPoints.length;
+  marker.style.left = (t.clientX-rect.left)+'px'; marker.style.top = (t.clientY-rect.top)+'px';
+  document.getElementById('imgWrap').appendChild(marker);
+  if (navigator.vibrate) navigator.vibrate(25);
+  showToast(`نقطة ${multiPoints.length}/3 ✅`);
+});
+
+// ============================================================
+// 5) NAME SEARCH + دوال مشتركة
+// ============================================================
+const ARABIC_COLOR_DICT = {
+  'بيج': '#E8D9B5', 'كافيه': '#6B4226', 'قهوة': '#4A2C17', 'كريمي': '#FFF5E1',
+  'سماوي': '#87CEEB', 'أزرق فاتح': '#87CEEB', 'كحلي': '#1B2A4A', 'أحمر': '#C1272D',
+  'وردي': '#F4B6C2', 'فوشيا': '#D6006D', 'أصفر': '#F4D03F', 'ذهبي': '#D4A843',
+  'برتقالي': '#E67E22', 'خوخي': '#FFCBA4', 'أخضر': '#2E8B57', 'فيروزي': '#40E0D0',
+  'بنفسجي': '#8E44AD', 'موف': '#B19CD9', 'رمادي': '#8C8C8C', 'أبيض': '#FFFFFF',
+  'أسود': '#161616', 'بني': '#6B4226', 'زيتوني': '#6B7A3A', 'خردلي': '#C9A227',
+  'سمائي': '#6EC6E8', 'رملي': '#D9C39A', 'اسمنتي': '#B5B0A8'
+};
+
+function searchArabicColorName(query){
+  const q = query.trim();
+  if (ARABIC_COLOR_DICT[q]) return { name: q, hex: ARABIC_COLOR_DICT[q] };
+  const found = Object.keys(ARABIC_COLOR_DICT).find(k => k.includes(q) || q.includes(k));
+  return found ? { name: found, hex: ARABIC_COLOR_DICT[found] } : null;
+}
+
+function extractHexFromQuery(query){
+  const hexMatch = query.match(/#[0-9a-f]{6}/i);
+  if (hexMatch) return hexMatch[0];
+  const found = Object.keys(ARABIC_COLOR_DICT).find(k => query.includes(k));
+  if (found) return ARABIC_COLOR_DICT[found];
+  return null;
+}
+
+function generateColorSwatchDataURL(hex, label){
+  const canvas = document.createElement('canvas');
+  canvas.width = 400;
+  canvas.height = 220;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = hex;
+  ctx.fillRect(0, 0, 400, 220);
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.fillRect(0, 180, 400, 40);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 20px Cairo, Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText(label || hex.toUpperCase(), 200, 206);
+  return canvas.toDataURL('image/png');
+}
+
+document.getElementById('nameSearchBtn').addEventListener('click', async ()=>{
+  const val = document.getElementById('nameSearchInput').value.trim();
+  if(!val){ showToast('اكتب اسم اللون'); return; }
+  let result = searchArabicColorName(val);
+  if (!result) {
+    showToast('بدور بالذكاء الاصطناعي...', '🤖');
+    try {
+      const response = await puter.ai.chat([
+        { role: "system", content: "رد بكود hex فقط بدون أي كلام إضافي، مثال: #A1B2C3، لأقرب لون لاسم يعطيه المستخدم بالعربي." },
+        { role: "user", content: val }
+      ]);
+      const text = (response.message?.content || response.toString()).trim();
+      const hexMatch = text.match(/#[0-9a-fA-F]{6}/);
+      if (hexMatch) result = { name: val, hex: hexMatch[0] };
+    } catch(e){ console.log(e); }
+  }
+  if (result) {
+    document.getElementById('nameSearchResult').style.display='flex';
+    document.getElementById('nameSearchSwatch').style.background = result.hex;
+    document.getElementById('nameSearchLabel').textContent = result.name;
+    document.getElementById('nameSearchHex').textContent = result.hex.toUpperCase();
+    document.getElementById('nameSearchResult').dataset.hex = result.hex;
+  } else showToast('معرفتش ألاقي اللون ده');
+});
+document.getElementById('useNameColorBtn').addEventListener('click', ()=>{
+  const hex = document.getElementById('nameSearchResult').dataset.hex;
+  if (hex) runMixEngine(hex);
+});
+
+// ============================================================
+// 6) RUN MIX ENGINE
+// ============================================================
+function runMixEngine(hex){
+  if (paintKeys.length === 0) { showToast('لا توجد ألوان متوفرة! أضف ألوان في لوحتي 🎨', '⚠️'); return; }
+  document.getElementById('resultSection').style.display='block';
+  document.getElementById('targetSwatch').style.background=hex;
+  document.getElementById('targetHexLabel').textContent=hex.toUpperCase();
+  const result = findBestMix(hex);
+  const mixedHex = rgbToHex(result.mixedRgb.r, result.mixedRgb.g, result.mixedRgb.b);
+  document.getElementById('mixedSwatch').style.background=mixedHex;
+  document.getElementById('mixedHexLabel').textContent=mixedHex.toUpperCase();
+
+  let accLabel='تطابق ممتاز ✅';
+  if(result.distance>15) accLabel='تطابق جيد 👌';
+  if(result.distance>30) accLabel='تقريبي ⚠️';
+  document.getElementById('accuracyText').textContent = `${accLabel} (${paintKeys.length} لون متوفر)`;
+
+  const codes = getColorCodes(hex);
+  const codesContainer = document.getElementById('colorCodes');
+  codesContainer.innerHTML='';
+  ['HEX','RGB','CMYK','HSL'].forEach(label=>{
+    const div = document.createElement('div');
+    div.className='code-item';
+    div.innerHTML = `<span class="code-label">${label}</span><span class="code-value">${codes[label]}</span>`;
+    div.addEventListener('click', ()=> navigator.clipboard.writeText(codes[label]).then(()=>showToast(`تم نسخ ${label}`)));
+    codesContainer.appendChild(div);
+  });
+
+  const items = formatResult(result.weights);
+  const mixList = document.getElementById('mixList');
+  mixList.innerHTML='';
+  items.forEach((item,index)=>{
+    const div = document.createElement('div');
+    div.className='mix-item';
+    div.innerHTML = `<div class="mix-color" style="background:${PAINTS[item.name]}"></div><div class="mix-info"><div class="mix-name">${item.name}</div><div class="mix-bar-bg"><div class="mix-bar" style="width:0%"></div></div></div><div class="mix-percent">${item.percent}%</div>`;
+    mixList.appendChild(div);
+    setTimeout(()=>{ div.querySelector('.mix-bar').style.width=item.percent+'%'; }, 100+index*50);
+  });
+  const ratioText = '🧪 نسبة الخلط: ' + simplifyRatio(items);
+  document.getElementById('ratioNote').textContent = ratioText;
+  
+  const marketMatch = findNearestMarketName(hex);
+  if (marketMatch) {
+    document.getElementById('brandMatch').style.display = 'flex';
+    document.getElementById('brandSwatch').style.background = marketMatch.hex;
+    document.getElementById('brandName').textContent = marketMatch.name;
+    document.getElementById('brandCode').textContent = marketMatch.hex.toUpperCase();
+  }
+}
+
+const COMMON_MARKET_NAMES = [
+  { name: 'أبيض ثلجي', hex: '#FAFAFA' }, { name: 'بيج كافيه', hex: '#D8C4A0' },
+  { name: 'رمادي إسمنت', hex: '#B5B0A8' }, { name: 'كحلي غامق', hex: '#0B1F3A' },
+  { name: 'أخضر زيتي', hex: '#6B8E23' }, { name: 'بني شوكولاتة', hex: '#4A2C17' },
+  { name: 'أصفر خردلي', hex: '#C9A227' }, { name: 'وردي فاتح', hex: '#F4B6C2' },
+  { name: 'رمادي فحمي', hex: '#3A3A3A' }, { name: 'كريمي فانيليا', hex: '#FFF5E1' },
+  { name: 'أزرق سماوي', hex: '#6EC6E8' }, { name: 'أحمر طوبي', hex: '#8B3A2F' }
+];
+function findNearestMarketName(hex){
+  const targetRgb = hexToRgb(hex);
+  const targetLab = rgbToLab(targetRgb.r, targetRgb.g, targetRgb.b);
+  let best = null, bestDist = Infinity;
+  COMMON_MARKET_NAMES.forEach(c=>{
+    const rgb = hexToRgb(c.hex);
+    const d = deltaE(targetLab, rgbToLab(rgb.r, rgb.g, rgb.b));
+    if (d < bestDist){ bestDist = d; best = c; }
+  });
+  return best;
+}
+
+// ============================================================
+// 7) SAVED COLORS + CATEGORIES
+// ============================================================
+let savedColors = JSON.parse(localStorage.getItem('mixColorsPro') || '[]');
+let categories = JSON.parse(localStorage.getItem('colorCategories') || '["الكل"]');
+let activeCategory = 'الكل';
+
+function renderCategories(){
+  const container = document.getElementById('categoryTabs');
+  container.innerHTML = '';
+  categories.forEach(cat=>{
+    const btn = document.createElement('button');
+    btn.textContent = cat;
+    btn.className = cat === activeCategory ? 'active' : '';
+    btn.addEventListener('click', ()=>{ activeCategory = cat; renderCategories(); renderSavedColors(); });
+    container.appendChild(btn);
+  });
+  const addBtn = document.createElement('button');
+  addBtn.innerHTML = '<i class="fas fa-plus"></i>';
+  addBtn.addEventListener('click', ()=>{
+    const name = prompt('اسم الفئة الجديدة:');
+    if (name && name.trim() && !categories.includes(name.trim())) {
+      categories.push(name.trim());
+      localStorage.setItem('colorCategories', JSON.stringify(categories));
+      renderCategories();
+    }
+  });
+  container.appendChild(addBtn);
+}
+function saveColor(hex, mixText){
+  if(savedColors.find(c=>c.hex===hex && c.category === activeCategory)){ showToast('اللون محفوظ مسبقاً 📌'); return; }
+  const cat = activeCategory === 'الكل' && categories.length > 1 ? 'الكل' : activeCategory;
+  savedColors.unshift({ id:Date.now(), hex, label:`لون ${savedColors.length+1}`, mix:mixText, category: cat });
+  if(savedColors.length>100) savedColors.pop();
+  localStorage.setItem('mixColorsPro', JSON.stringify(savedColors));
+  renderSavedColors();
+  showToast('تم حفظ اللون ⭐');
+}
+function renderSavedColors(){
+  const grid = document.getElementById('savedGrid');
+  const empty = document.getElementById('savedEmpty');
+  const searchVal = document.getElementById('searchSaved').value.toLowerCase();
+  grid.innerHTML = '';
+  let filtered = activeCategory === 'الكل' ? savedColors : savedColors.filter(c=>c.category === activeCategory);
+  if (searchVal) filtered = filtered.filter(c=>c.hex.toLowerCase().includes(searchVal) || c.label.toLowerCase().includes(searchVal) || (c.category||'').toLowerCase().includes(searchVal));
+  if(filtered.length===0){ empty.style.display='block'; return; }
+  empty.style.display='none';
+  filtered.forEach(c=>{
+    const div = document.createElement('div');
+    div.className = 'saved-item';
+    div.innerHTML = `<button class="del-saved"><i class="fas fa-times"></i></button><div class="color-preview" style="background:${c.hex};"></div><div class="saved-label">${c.label}</div><div class="saved-hex">${c.hex}</div><div class="saved-cat">${c.category}</div>`;
+    div.addEventListener('click', (e)=>{
+      if (e.target.closest('.del-saved')) {
+        savedColors = savedColors.filter(x=>x.id !== c.id);
+        localStorage.setItem('mixColorsPro', JSON.stringify(savedColors));
+        renderSavedColors();
+        return;
+      }
+      handleSavedColorClick(c);
+    });
+    grid.appendChild(div);
+  });
+  document.getElementById('savedCount').textContent = `(${savedColors.length})`;
+}
+document.getElementById('searchSaved').addEventListener('input', renderSavedColors);
+document.getElementById('clearSavedBtn').addEventListener('click', ()=>{
+  const toKeep = savedColors.filter(c=>c.category !== activeCategory);
+  if (toKeep.length === savedColors.length){ showToast('لا توجد ألوان في هذه الفئة'); return; }
+  savedColors = toKeep;
+  localStorage.setItem('mixColorsPro', JSON.stringify(savedColors));
+  renderSavedColors();
+  showToast('تم مسح ألوان هذه الفئة 🗑️');
+});
+document.getElementById('saveColorBtn').addEventListener('click', ()=>{
+  const hex = document.getElementById('targetHexLabel').textContent;
+  const ratio = document.getElementById('ratioNote').textContent;
+  if(hex==='#000000'||!hex){ showToast('اختر لوناً أولاً'); return; }
+  saveColor(hex, ratio);
+});
+
+// ============================================================
+// 8) COMPARE
+// ============================================================
+let compareSlot = null;
+let compareColors = { A: null, B: null };
+document.getElementById('slotA').addEventListener('click', ()=> pickCompareSlot('A'));
+document.getElementById('slotB').addEventListener('click', ()=> pickCompareSlot('B'));
+function pickCompareSlot(slot){
+  if (savedColors.length === 0){ showToast('احفظ لون واحد على الأقل الأول'); return; }
+  compareSlot = slot;
+  switchTab('saved');
+  showToast(`اختار لون من المحفوظات عشان يتحط في خانة ${slot}`, '👆');
+}
+function handleSavedColorClick(c){
+  if (compareSlot) {
+    compareColors[compareSlot] = c.hex;
+    const slotEl = document.getElementById('slot'+compareSlot);
+    slotEl.classList.add('filled');
+    slotEl.style.background = c.hex;
+    slotEl.innerHTML = '';
+    compareSlot = null;
+    switchTab('compare');
+    if (compareColors.A && compareColors.B) runCompare();
+  } else {
+    showToast(c.hex + ' | ' + c.mix, '🎨');
+  }
+}
+function runCompare(){
+  const labA = rgbToLab(...Object.values(hexToRgb(compareColors.A)));
+  const labB = rgbToLab(...Object.values(hexToRgb(compareColors.B)));
+  const dE = deltaE(labA, labB);
+  const cr = contrastRatio(compareColors.A, compareColors.B);
+  document.getElementById('compareResult').style.display = 'block';
+  document.getElementById('deltaEValue').textContent = dE.toFixed(1);
+  let dEDesc = 'اللونين متطابقين تقريبًا';
+  if (dE > 5 && dE <= 15) dEDesc = 'فرق ملحوظ بالعين المجردة';
+  if (dE > 15) dEDesc = 'فرق كبير — لونين مختلفين فعليًا';
+  document.getElementById('deltaEDesc').textContent = dEDesc;
+  document.getElementById('contrastValue').textContent = cr.toFixed(2) + ':1';
+  document.getElementById('contrastDesc').textContent = cr >= 4.5 ? 'تباين كويس لقراءة نص' : 'تباين ضعيف';
+}
+
+// ============================================================
+// 9) GALLERY
+// ============================================================
+function renderGallery(){
+  const grid = document.getElementById('galleryGrid');
+  grid.innerHTML = '';
+  if(savedColors.length===0){ grid.innerHTML = '<div style="text-align:center;color:var(--muted);padding:40px 0;">لا توجد ألوان في المعرض</div>'; return; }
+  savedColors.forEach(c=>{
+    const div = document.createElement('div');
+    div.className = 'gallery-card';
+    div.innerHTML = `<div class="g-color" style="background:${c.hex};"></div><div class="g-name">${c.label}</div><div class="g-hex">${c.hex}</div><div class="g-cat">${c.category||'الكل'}</div>`;
+    div.addEventListener('click', ()=>{ runMixEngine(c.hex); switchTab('mix'); });
+    grid.appendChild(div);
+  });
+}
+
+// ============================================================
+// 10) DASHBOARD
+// ============================================================
+function renderDashboard(){
+  const grid = document.getElementById('dashGrid');
+  const totalColors = savedColors.length;
+  const totalCats = categories.length;
+  const activePaletteCount = activePaletteColors.length;
+  const totalPalette = customPalette.length;
+  grid.innerHTML = `
+    <div class="dash-card"><div class="dash-number">${totalColors}</div><div class="dash-label">🎨 ألوان محفوظة</div></div>
+    <div class="dash-card"><div class="dash-number">${totalCats}</div><div class="dash-label">📁 فئات/مجلدات</div></div>
+    <div class="dash-card"><div class="dash-number">${activePaletteCount}/${totalPalette}</div><div class="dash-label">🎯 ألوان مفعلة</div></div>
+    <div class="dash-card"><div class="dash-number">${paintKeys.length}</div><div class="dash-label">🧪 ألوان للخلط</div></div>
+  `;
+}
+
+// ============================================================
+// 11) EXPORT PALETTE (JSON)
+// ============================================================
+document.getElementById('exportPaletteBtn').addEventListener('click', ()=>{
+  const data = { palette: customPalette, active: activePaletteColors, categories: categories, colors: savedColors };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'palette-export.json'; a.click();
+  URL.revokeObjectURL(url);
+  showToast('تم تصدير اللوحة كـ JSON ✅');
+});
+
+// ============================================================
+// 12) PDF EXPORT
+// ============================================================
+document.getElementById('pdfBtn').addEventListener('click', ()=>{
+  const hex = document.getElementById('targetHexLabel').textContent;
+  if (!hex || hex === '#000000') { showToast('اختار لون أولاً'); return; }
+  showToast('جاري تجهيز الـ PDF...', '⏳');
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('p', 'mm', 'a4');
+    const rgb = hexToRgb(hex);
+    doc.setFontSize(20);
+    doc.setTextColor(212, 168, 67);
+    doc.text('تقرير اللون', 105, 20, { align: 'center' });
+    doc.setFillColor(rgb.r, rgb.g, rgb.b);
+    doc.rect(50, 35, 110, 60, 'F');
+    doc.rect(50, 35, 110, 60, 'S');
+    doc.setFontSize(14);
+    doc.setTextColor(255,255,255);
+    doc.text(hex.toUpperCase(), 105, 75, { align: 'center' });
+    doc.setTextColor(0,0,0);
+    doc.setFontSize(12);
+    doc.text(`نسبة الخلط: ${document.getElementById('ratioNote').textContent}`, 105, 115, { align: 'center' });
+    doc.text(`التاريخ: ${new Date().toLocaleDateString('ar-EG')}`, 105, 130, { align: 'center' });
+    doc.text(`من ${brandSettings.name}`, 105, 145, { align: 'center' });
+    doc.save(`color-report-${Date.now()}.pdf`);
+    showToast('تم حفظ الـ PDF ✅', '📄');
+  } catch(e){ showToast('حصلت مشكلة في الـ PDF'); console.log(e); }
+});
+
+// ============================================================
+// 13) SHARE + JPG EXPORT
+// ============================================================
+document.getElementById('shareBtn').addEventListener('click', async ()=>{
+  const card = document.getElementById('resultSection');
+  showToast('جاري تجهيز الصورة...', '⏳');
+  try {
+    const canvas = await html2canvas(card, { backgroundColor: getComputedStyle(document.body).getPropertyValue('--card') });
+    canvas.toBlob(async (blob)=>{
+      const file = new File([blob], 'color-result.png', { type: 'image/png' });
+      if (navigator.share && navigator.canShare && navigator.canShare({ files:[file] })) {
+        await navigator.share({ files:[file], title: brandSettings.name, text: 'نتيجة خلط الألوان من ' + brandSettings.name });
+      } else {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'color-result.png';
+        link.click();
+        showToast('تم تحميل الصورة 📤');
+      }
+    });
+  } catch(e){ showToast('حصلت مشكلة في المشاركة'); }
+});
+document.getElementById('jpgBtn').addEventListener('click', async ()=>{
+  showToast('جاري تجهيز الصورة...', '⏳');
+  try {
+    const card = document.getElementById('resultSection');
+    const canvas = await html2canvas(card, { backgroundColor: getComputedStyle(document.body).getPropertyValue('--card'), scale: 2 });
+    const imgData = canvas.toDataURL('image/jpeg', 0.95);
+    const link = document.createElement('a');
+    link.href = imgData;
+    link.download = `color-result-${Date.now()}.jpg`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast('✅ تم تحميل الصورة JPG', '📸');
+  } catch(e){ showToast('حصلت مشكلة في تصدير الصورة'); }
+});
+
+// ============================================================
+// 14) AI ASSISTANT — عبر API بتاع Vercel (Gemini)
+// ============================================================
+const aiMessages = document.getElementById('aiMessages');
+const aiInput = document.getElementById('aiInput');
+const aiSendBtn = document.getElementById('aiSendBtn');
+const aiTyping = document.getElementById('aiTyping');
+const voiceBtn = document.getElementById('voiceBtn');
+const voiceInputBtn = document.getElementById('voiceInputBtn');
+let voiceEnabled = false;
+let chatHistory = [{ role: "system", content: "انت مساعد ذكي اسمه ColorBot، متخصص في الألوان والتصميم والفنون والديكور. بترد بالعربي المصري بشكل ودود ومختصر. تقدر تولّد صور مربعات لونية لو المستخدم طلب صورة للون معين." }];
+let userBadges = JSON.parse(localStorage.getItem('userBadges')) || [];
+let challengeScore = parseInt(localStorage.getItem('aiChallengeScore')) || 0;
+
+// ============ استدعاء البوت عبر API بتاع Vercel (Gemini) ============
+async function callAI(messages) {
+  try {
+    // نحول الرسائل للشكل اللي Gemini يفهمه
+    const systemMsg = messages.find(m => m.role === "system")?.content || "";
+    const conversationMsgs = messages.filter(m => m.role !== "system");
+
+    const contents = conversationMsgs.map(m => ({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.content }]
+    }));
+
+    // نبعت طلب للـ API بتاعنا على Vercel
+    const response = await fetch('/api/ask-ai', {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: contents,
+        systemInstruction: { parts: [{ text: systemMsg }] }
+      })
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || "فشل الاتصال بالبوت");
+    }
+
+    const data = await response.json();
+
+    // استخراج الرد من Gemini
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!reply) {
+      throw new Error("الرد فارغ");
+    }
+
+    return reply;
+
+  } catch (error) {
+    console.error('AI Error:', error);
+    throw error;
+  }
+}
+
+function addAIMessage(text, isUser = false, extra = {}) {
+  const div = document.createElement('div');
+  div.className = `ai-msg ${isUser ? 'user' : 'bot'}`;
+  let content = isUser ? text : `<span class="ai-name">🤖 ColorBot</span>${text}`;
+  if (extra.buttons) content += `<div class="ai-buttons">${extra.buttons.map(b => `<button data-q="${b}">${b}</button>`).join('')}</div>`;
+  if (extra.image) content += `<br><img src="${extra.image}" class="ai-image" alt="صورة توضيحية">`;
+  if (extra.translations) {
+    let tHtml = '<div class="translation-grid">';
+    Object.entries(extra.translations).forEach(([lang, name]) => { tHtml += `<span class="lang">${lang}</span><span>${name}</span>`; });
+    tHtml += '</div>';
+    content += tHtml;
+  }
+  if (extra.badge) content += `<br><span class="badge-earned">🏅 ${extra.badge}</span>`;
+  if (extra.challenge) {
+    content += `<div style="background:var(--bg);padding:10px;border-radius:10px;margin-top:8px;">
+      <div style="font-weight:700;font-size:14px;color:var(--gold-light);">🎯 ${extra.challenge.question}</div>
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">${extra.challenge.options.map(o => `<button data-answer="${o}" style="background:var(--card);border:1px solid var(--border);padding:4px 12px;border-radius:12px;cursor:pointer;color:var(--text);font-family:var(--font);">${o}</button>`).join('')}</div>
+    </div>`;
+    content += `<div style="font-size:11px;color:var(--muted);margin-top:4px;">⭐ النقاط: ${challengeScore}</div>`;
+  }
+  if (extra.consultation) {
+    content += `<div style="background:var(--bg);padding:10px;border-radius:10px;margin-top:6px;border-right:3px solid var(--gold);">
+      <div style="font-weight:700;color:var(--gold-light);">💼 استشارة: ${extra.consultation.project}</div>
+      <div style="font-size:12px;margin-top:4px;">${extra.consultation.advice}</div>
+    </div>`;
+  }
+  div.innerHTML = content;
+  aiMessages.appendChild(div);
+  aiMessages.scrollTop = aiMessages.scrollHeight;
+  
+  if (voiceEnabled && !isUser) {
+    const msg = new SpeechSynthesisUtterance(text.replace(/<[^>]*>/g, ''));
+    msg.lang = 'ar-EG'; msg.rate = 0.9;
+    speechSynthesis.speak(msg);
+  }
+  
+  div.querySelectorAll('.ai-buttons button, [data-answer]').forEach(b=> {
+    b.addEventListener('click', ()=> {
+      const q = b.dataset.q || b.dataset.answer;
+      if (b.dataset.answer) {
+        const correct = extra.challenge?.correct;
+        const isCorrect = q === correct;
+        if (isCorrect) { challengeScore += 10; localStorage.setItem('aiChallengeScore', challengeScore); b.style.borderColor='#2ecc71'; b.style.background='rgba(46,204,113,0.2)'; showToast('✅ +10 نقاط'); }
+        else { b.style.borderColor='#e74c3c'; b.style.background='rgba(231,76,60,0.2)'; showToast('❌ الجواب: '+correct); }
+        document.querySelectorAll('[data-answer]').forEach(btn=> btn.style.pointerEvents='none');
+        return;
+      }
+      handleAIQuery(q);
+    });
+  });
+  return div;
+}
+
+// Voice Input
+let recognition = null;
+voiceInputBtn.addEventListener('click', ()=>{
+  if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SR();
+    recognition.lang = 'ar-EG';
+    recognition.interimResults = true;
+    recognition.onresult = (e)=>{
+      const last = e.results.length-1;
+      const text = e.results[last][0].transcript;
+      aiInput.value = text;
+      if (e.results[last].isFinal) handleAIQuery(text);
+    };
+    recognition.onerror = ()=>{ showToast('مشكلة في الميكروفون', '🎤'); };
+    recognition.start();
+    showToast('تكلم... 🎤', '🎤');
+  } else showToast('الميكروفون غير مدعوم', '⚠️');
+});
+
+async function handleAIQuery(query) {
+  if (!query.trim()) return;
+  addAIMessage(query, true);
+  chatHistory.push({ role: "user", content: query });
+  aiInput.value = '';
+  aiTyping.classList.add('show');
+  aiSendBtn.disabled = true;
+  aiMessages.scrollTop = aiMessages.scrollHeight;
+  
+  try {
+    const mode = document.getElementById('aiMode').value;
+    const modePrompts = {
+      'ودود': 'انت صديق ودود اسمه ColorBot، بترد بحب ودفء، تستخدم إيموجي.',
+      'محترف': 'انت خبير محترف في الألوان والتصميم، ردودك تقنية ومختصرة.',
+      'مختصر': 'انت مساعد مختصر جداً، ردودك ما تتعداش سطرين.',
+      'مفصل': 'انت مساعد مفصل، تشرح بالتفصيل مع أمثلة.'
+    };
+    chatHistory[0].content = modePrompts[mode] + ' بترد بالعربي المصري. تقدر تولّد صور مربعات لونية لو المستخدم طلب صورة للون.';
+
+    const q = query.toLowerCase();
+    let extra = {};
+
+    if (q.includes('ترجم') || q.includes('اسم اللون') || q.includes('بلغة')) {
+      const hexMatch = query.match(/#[0-9a-f]{6}/i);
+      if (hexMatch) extra.translations = getColorTranslations(hexMatch[0]);
+    }
+    if (q.includes('شخصيتي') || q.includes('حلل شخصيتي')) extra.buttons = ['أحمر', 'أزرق', 'أصفر', 'أخضر', 'أسود', 'أبيض'];
+    if (q.includes('تحدي') || q.includes('لعبة')) extra.challenge = generateChallenge();
+    if (q.includes('استشارة') || q.includes('مشروع') || q.includes('مطعم') || q.includes('شركة')) extra.consultation = generateConsultation(query);
+
+    // ============ خاصية "ابعتلي صورة للون" ============
+    if (q.includes('صورة') || q.includes('شوف') || q.includes('مثال') || q.includes('هاتلي') || q.includes('ابعتلي')) {
+      const hex = extractHexFromQuery(query) || document.getElementById('targetHexLabel')?.textContent;
+      if (hex && hex !== '#000000') {
+        extra.image = generateColorSwatchDataURL(hex, hex.toUpperCase());
+      }
+    }
+
+    const badge = checkBadges();
+    if (badge) extra.badge = badge;
+
+    // استدعاء البوت عبر API بتاع Vercel
+    const reply = await callAI(chatHistory);
+    chatHistory.push({ role: "assistant", content: reply });
+    aiTyping.classList.remove('show');
+    aiSendBtn.disabled = false;
+    addAIMessage(reply, false, extra);
+
+  } catch (err) {
+    aiTyping.classList.remove('show');
+    aiSendBtn.disabled = false;
+    addAIMessage('في مشكلة في الاتصال حالياً، جرب تاني كمان شوية 🙏', false);
+    console.error('AI Error:', err);
+  }
+}
+
+function getColorTranslations(hex) {
+  const colorNames = {
+    '#FF0000': { ar: 'أحمر', en: 'Red', fr: 'Rouge', es: 'Rojo', de: 'Rot', tr: 'Kırmızı', fa: 'قرمز', ur: 'سرخ', zh: '红色', ja: '赤' },
+    '#0000FF': { ar: 'أزرق', en: 'Blue', fr: 'Bleu', es: 'Azul', de: 'Blau', tr: 'Mavi', fa: 'آبی', ur: 'نیلا', zh: '蓝色', ja: '青' },
+    '#FFFF00': { ar: 'أصفر', en: 'Yellow', fr: 'Jaune', es: 'Amarillo', de: 'Gelb', tr: 'Sarı', fa: 'زرد', ur: 'پیلا', zh: '黄色', ja: '黄' },
+    '#00FF00': { ar: 'أخضر', en: 'Green', fr: 'Vert', es: 'Verde', de: 'Grün', tr: 'Yeşil', fa: 'سبز', ur: 'سبز', zh: '绿色', ja: '緑' },
+    '#FFFFFF': { ar: 'أبيض', en: 'White', fr: 'Blanc', es: 'Blanco', de: 'Weiß', tr: 'Beyaz', fa: 'سفید', ur: 'سفید', zh: '白色', ja: '白' },
+    '#000000': { ar: 'أسود', en: 'Black', fr: 'Noir', es: 'Negro', de: 'Schwarz', tr: 'Siyah', fa: 'سیاه', ur: 'سیاہ', zh: '黑色', ja: '黒' }
+  };
+  const clean = hex.toUpperCase();
+  const found = colorNames[clean] || colorNames['#000000'];
+  return { 'عربي': found.ar, 'English': found.en, 'Français': found.fr, 'Español': found.es, 'Deutsch': found.de, 'Türkçe': found.tr, 'فارسی': found.fa, 'اردو': found.ur, '中文': found.zh, '日本語': found.ja };
+}
+
+function generateChallenge() {
+  const challenges = [
+    { question: 'أيه هو اللون المكمل للأحمر؟', options: ['أزرق', 'أخضر', 'أصفر'], correct: 'أخضر' },
+    { question: 'اللون الأزرق يرمز لـ...', options: ['الحب', 'الثقة', 'الغضب'], correct: 'الثقة' },
+    { question: 'أيه هو اللون الأساسي الثالث؟', options: ['برتقالي', 'أزرق', 'بنفسجي'], correct: 'أزرق' },
+    { question: 'خلط الأحمر والأصفر يعطي...', options: ['برتقالي', 'أخضر', 'بنفسجي'], correct: 'برتقالي' }
+  ];
+  return challenges[Math.floor(Math.random() * challenges.length)];
+}
+
+function generateConsultation(query) {
+  const q = query.toLowerCase();
+  let project = 'مشروع عام';
+  let advice = 'اختر ألواناً متناسقة مع هوية المشروع.';
+  if (q.includes('مطعم')) { project = 'مطعم'; advice = 'استخدم الأحمر (يحفز الشهية) + البرتقالي (يدفئ) + البني (أرضي). تجنب الأزرق.'; }
+  else if (q.includes('شركة') || q.includes('براند')) { project = 'شركة/براند'; advice = 'الأزرق (ثقة) + الأبيض (نظافة) + لون مميز (تميز).'; }
+  else if (q.includes('غرفة') || q.includes('نوم') || q.includes('ديكور')) { project = 'ديكور داخلي'; advice = 'الأزرق الفاتح (استرخاء)، الأخضر الناعم (راحة)، البيج (دفء).'; }
+  return { project, advice };
+}
+
+function checkBadges() {
+  const badges = [];
+  if (savedColors.length >= 5) badges.push('🎨 جامع ألوان');
+  if (savedColors.length >= 20) badges.push('🌈 ساحر الألوان');
+  if (challengeScore >= 50) badges.push('🧠 خبير التحديات');
+  if (challengeScore >= 100) badges.push('👑 ملك الألوان');
+  if (chatHistory.length > 10) badges.push('💬 ثرثار الألوان');
+  const newBadges = badges.filter(b => !userBadges.includes(b));
+  if (newBadges.length > 0) {
+    userBadges.push(...newBadges);
+    localStorage.setItem('userBadges', JSON.stringify(userBadges));
+    return newBadges[0];
+  }
+  return null;
+}
+
+voiceBtn.addEventListener('click', ()=>{
+  voiceEnabled = !voiceEnabled;
+  voiceBtn.classList.toggle('active', voiceEnabled);
+  voiceBtn.innerHTML = voiceEnabled ? '<i class="fas fa-volume-up" style="color:var(--gold);"></i>' : '<i class="fas fa-volume-mute"></i>';
+  showToast(voiceEnabled ? '🔊 الصوت مفعل' : '🔇 الصوت معطل');
+});
+document.getElementById('clearChatBtn').addEventListener('click', ()=>{
+  aiMessages.innerHTML = '';
+  chatHistory = [{ role: "system", content: "انت مساعد ذكي اسمه ColorBot، متخصص في الألوان والتصميم." }];
+  addAIMessage('🧹 تم مسح المحادثة. اسألني أي حاجة جديدة!', false);
+});
+document.getElementById('askAiBtn').addEventListener('click', ()=>{
+  const hex = document.getElementById('targetHexLabel').textContent;
+  if (hex && hex !== '#000000') { switchTab('ai'); handleAIQuery(`شرح لي اللون ${hex} بالتفصيل: دلالته النفسية، استخداماته، وإزاي ممكن أستخدمه في التصميم.`); }
+  else showToast('اختار لون أولاً من الصورة');
+});
+aiSendBtn.addEventListener('click', ()=> handleAIQuery(aiInput.value));
+aiInput.addEventListener('keydown', e=>{ if(e.key==='Enter') handleAIQuery(aiInput.value); });
+document.querySelectorAll('#aiQuickActions button').forEach(btn=> btn.addEventListener('click', ()=> handleAIQuery(btn.dataset.q)));
+
+addAIMessage('🎨 أهلاً بيك في ColorMix AI Pro!\n\nعندي كل الإضافات:\n• 🧠 تحليل الشخصية\n• 🌍 ترجمة 10 لغات\n• 🏆 تحديات وبادجات\n• 💼 استشارات مشاريع\n• 🔊 صوت وإدخال صوتي\n• 📖 4 أوضاع\n• 🖼️ ابعتلي صورة للون (جرب تقولي "هاتلي صورة للون الفيروزي")\n• 🔥 البوت شغال بـ Gemini عبر Vercel API\n\nاسألني أي حاجة! 😊', false);
+
+// ============================================================
+// 15) PALETTE — مع عجلة الألوان iro.js
+// ============================================================
+let colorWheel = null;
+let selectedColor = '#d4a843';
+
+function initColorWheel() {
+  const container = document.getElementById('colorWheel');
+  if (!container) return;
+  if (colorWheel) { colorWheel = null; }
+  container.innerHTML = '';
+  try {
+    colorWheel = new iro.ColorPicker(container, {
+      width: Math.min(container.clientWidth || 240, 240),
+      color: selectedColor,
+      layout: [{ component: iro.ui.Wheel }],
+      touch: true
+    });
+    colorWheel.on('color:change', function(color) {
+      const hex = color.hexString.toUpperCase();
+      selectedColor = hex;
+      document.getElementById('selectedColorPreview').style.background = hex;
+      document.getElementById('selectedHexDisplay').textContent = hex;
+    });
+  } catch(e){ console.log('Color wheel init error:', e); }
+}
+setTimeout(initColorWheel, 600);
+document.querySelector('[data-tab="palette"]').addEventListener('click', ()=>{
+  setTimeout(initColorWheel, 300);
+});
+
+document.getElementById('addColorBtn').addEventListener('click', ()=>{
+  const hex = selectedColor;
+  const nameInput = document.getElementById('newColorName');
+  let name = nameInput.value.trim() || `لون ${customPalette.length + 1}`;
+  if (customPalette.find(c => c.hex === hex)) { showToast('اللون موجود بالفعل', '⚠️'); return; }
+  customPalette.push({ name, hex });
+  activePaletteColors.push(hex);
+  localStorage.setItem('customPalette', JSON.stringify(customPalette));
+  localStorage.setItem('activePaletteColors', JSON.stringify(activePaletteColors));
+  renderPalette();
+  rebuildPaintsFromPalette();
+  nameInput.value = '';
+  showToast(`تمت إضافة ${name} 🎨`);
+});
+
+function renderPalette() {
+  const grid = document.getElementById('paletteGrid');
+  grid.innerHTML = '';
+  customPalette.forEach((color, index) => {
+    const div = document.createElement('div');
+    div.className = `palette-item ${activePaletteColors.includes(color.hex) ? 'active-palette' : ''}`;
+    div.innerHTML = `<div class="color-swatch" style="background:${color.hex};"></div><div class="color-name">${color.name}</div><div class="color-hex">${color.hex}</div><button class="delete-color" data-index="${index}"><i class="fas fa-times-circle"></i></button>`;
+    div.addEventListener('click', (e) => { if (e.target.closest('.delete-color')) return; togglePaletteColor(color.hex); });
+    div.querySelector('.delete-color').addEventListener('click', (e) => { e.stopPropagation(); deletePaletteColor(index); });
+    grid.appendChild(div);
+  });
+  document.getElementById('paletteCount').textContent = `${activePaletteColors.length} / ${customPalette.length} لون مفعل`;
+}
+
+function togglePaletteColor(hex) {
+  const idx = activePaletteColors.indexOf(hex);
+  if (idx > -1) {
+    if (activePaletteColors.length <= 1) { showToast('يلزم وجود لون واحد على الأقل', '⚠️'); return; }
+    activePaletteColors.splice(idx, 1);
+  } else activePaletteColors.push(hex);
+  localStorage.setItem('activePaletteColors', JSON.stringify(activePaletteColors));
+  renderPalette(); rebuildPaintsFromPalette();
+}
+
+function deletePaletteColor(index) {
+  if (customPalette.length <= 1) { showToast('يلزم وجود لون واحد على الأقل', '⚠️'); return; }
+  const hex = customPalette[index].hex;
+  customPalette.splice(index, 1);
+  const activeIdx = activePaletteColors.indexOf(hex);
+  if (activeIdx > -1) activePaletteColors.splice(activeIdx, 1);
+  if (activePaletteColors.length === 0 && customPalette.length > 0) activePaletteColors.push(customPalette[0].hex);
+  localStorage.setItem('customPalette', JSON.stringify(customPalette));
+  localStorage.setItem('activePaletteColors', JSON.stringify(activePaletteColors));
+  renderPalette(); rebuildPaintsFromPalette();
+  showToast('تم حذف اللون', '🗑️');
+}
+
+document.getElementById('resetPaletteBtn').addEventListener('click', ()=>{
+  customPalette = JSON.parse(JSON.stringify(DEFAULT_PALETTE));
+  activePaletteColors = customPalette.map(c => c.hex);
+  localStorage.setItem('customPalette', JSON.stringify(customPalette));
+  localStorage.setItem('activePaletteColors', JSON.stringify(activePaletteColors));
+  renderPalette(); rebuildPaintsFromPalette();
+  showToast('تم استعادة الألوان الافتراضية 🔄');
+});
+
+document.getElementById('clearPaletteBtn').addEventListener('click', ()=>{
+  if (confirm('مسح جميع الألوان المخصصة؟')) {
+    customPalette = JSON.parse(JSON.stringify(DEFAULT_PALETTE));
+    activePaletteColors = customPalette.map(c => c.hex);
+    localStorage.setItem('customPalette', JSON.stringify(customPalette));
+    localStorage.setItem('activePaletteColors', JSON.stringify(activePaletteColors));
+    renderPalette(); rebuildPaintsFromPalette();
+    showToast('تمت إعادة اللوحة الافتراضية 🔄');
+  }
+});
+
+document.getElementById('usePaletteBtn').addEventListener('click', ()=>{
+  if (activePaletteColors.length === 0) { showToast('اختر لون واحد على الأقل', '⚠️'); return; }
+  rebuildPaintsFromPalette();
+  showToast(`تم تحديث الألوان المتوفرة ✅`);
+  switchTab('mix');
+});
+
+// ============================================================
+// 16) INIT
+// ============================================================
+applyTheme();
+applyBranding();
+rebuildPaintsFromPalette();
+renderPalette();
+showToast(`🎨 مرحباً بيك في ${brandSettings.name} — اسأل البوت أي حاجة!`, '🚀');
+</script>
+</body>
+</html>

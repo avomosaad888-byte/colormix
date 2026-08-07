@@ -1,0 +1,14 @@
+{
+  "name": "ColorMix AI Pro - A.M Studio",
+  "short_name": "ColorMix AI",
+  "description": "تطبيق خلط الألوان مع بوت ذكي",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#d4a843",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
